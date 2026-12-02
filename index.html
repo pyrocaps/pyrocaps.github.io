@@ -92,6 +92,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
 .media{display:grid;place-items:center;aspect-ratio:4/3;padding:14px;background:radial-gradient(110% 80% at 50% 100%,var(--accent-soft),transparent 70%),var(--surface-2)}
 .media svg{display:block;width:100%;height:auto}
+.media{position:relative;overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .info{display:flex;flex:1;flex-direction:column;gap:4px;padding:14px}
 .card-name{margin:0;font:700 1.4rem/1.05 var(--font-display);letter-spacing:.03em;text-transform:uppercase}
 .color{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:.92rem}
@@ -125,6 +127,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .line{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
 .thumb{display:grid;place-items:center;align-self:start;aspect-ratio:8/5;padding:5px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2)}
 .thumb svg{display:block;width:100%;height:auto}
+.thumb{position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .line-name{margin:0;font-weight:700}
 .line-color{margin:0 0 8px;color:var(--muted);font-size:.9rem}
 .line-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
@@ -302,12 +306,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   /* ============ PRODUTOS: edite nomes, cores e preços ============
      O preço fica em centavos (7990 = R$ 79,90) para evitar erro de arredondamento. */
   const PRODUCTS = [
-    { id: "classic", name: "Boné Ralph Lauren", swatch: ["#14191b"],           price: 6000, crown: "#14191b", brim: "#0a0d0e", seam: "#33444a", accent: "#11a7bb" },
-    { id: "aqua",    name: "Boné New Era", swatch: ["#11a7bb"],           price: 6000, crown: "#11a7bb", brim: "#04090a", seam: "#0b6f7d", accent: "#ffffff" },
-    { id: "cloud",   name: "Boné Polo", swatch: ["#f3f6f6"],           price: 6000, crown: "#f3f6f6", brim: "#d3dcde", seam: "#b4c0c3", accent: "#11a7bb" },
-    { id: "night",   name: "Boné priv ", swatch: ["#14191b", "#11a7bb"], price: 6000, crown: "#14191b", brim: "#11a7bb", seam: "#33444a", accent: "#ffffff" },
-    { id: "duo",     name: "Boné kwid da pt", swatch: ["#f3f6f6", "#14191b"], price: 6000, crown: "#f3f6f6", brim: "#14191b", seam: "#b4c0c3", accent: "#14191b" },
-    { id: "edge",    name: "Boné irio ratzier", swatch: ["#f3f6f6", "#11a7bb"], price: 6000, crown: "#f3f6f6", brim: "#11a7bb", seam: "#b4c0c3", accent: "#11a7bb" }
+    { id: "classic", name: "Boné Ralph Lauren", image: "foto. RL.jpeg",swatch: ["#14191b"],           price: 6000, crown: "#14191b", brim: "#0a0d0e", seam: "#33444a", accent: "#11a7bb" },
+    { id: "aqua",    name: "Boné New Era", image: "foto. NE.jpeg",swatch: ["#11a7bb"],           price: 6000, crown: "#11a7bb", brim: "#04090a", seam: "#0b6f7d", accent: "#ffffff" },
+    { id: "cloud",   name: "Boné Polo", image: "foto. PO.jpeg",swatch: ["#f3f6f6"],           price: 6000, crown: "#f3f6f6", brim: "#d3dcde", seam: "#b4c0c3", accent: "#11a7bb" },
+    { id: "night",   name: "Boné LA ", image: "foto. LA.jpeg",swatch: ["#14191b", "#11a7bb"], price: 6000, crown: "#14191b", brim: "#11a7bb", seam: "#33444a", accent: "#ffffff" },
+    { id: "duo",     name: "Boné Esportivo", image: "foto. ES.jpeg",swatch: ["#f3f6f6", "#14191b"], price: 6000, crown: "#f3f6f6", brim: "#14191b", seam: "#b4c0c3", accent: "#14191b" },
+    { id: "edge",    name: "Boné irio ratzier", image: "foto. IR.jpeg",swatch: ["#f3f6f6", "#11a7bb"], price: 6000, crown: "#f3f6f6", brim: "#11a7bb", seam: "#b4c0c3", accent: "#11a7bb" }
   ];
 
   /* ============ Utilidades ============ */
@@ -333,6 +337,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   const swatchBg = p => p.swatch.length > 1
     ? `linear-gradient(90deg, ${p.swatch[0]} 50%, ${p.swatch[1]} 50%)`
     : p.swatch[0];
+      const picture = p => p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy">` : capSVG(p);
 
   /* ============ Carrinho: { idDoProduto: quantidade } ============ */
   const KEY = "pyro-carrinho-v1";
@@ -354,7 +359,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   function renderProducts() {
     $("#grid").innerHTML = PRODUCTS.map(p => `
       <article class="card">
-        <div class="media" aria-hidden="true">${capSVG(p)}</div>
+        <div class="media">${picture(p)}</div>
         <div class="info">
           <h3 class="card-name">${p.name}</h3>
           <p class="color"><span class="swatch" style="background:${swatchBg(p)}"></span>${p.color}</p>
@@ -381,7 +386,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
     $("#lines").innerHTML = ls.map(l => `
       <li class="line">
-        <div class="thumb">${capSVG(l.p)}</div>
+        <div class="thumb">${picture(l.p)}</div>
         <div>
           <p class="line-name">${l.p.name}</p>
           <p class="line-color">${l.p.color}</p>
